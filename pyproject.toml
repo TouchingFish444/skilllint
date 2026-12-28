@@ -1,6 +1,6 @@
 [project]
 name = "skilllint"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic linter, indexer, and dependency graph generator for AI Coding Agent SKILL.md and AGENTS.md files"
 readme = "README.md"
 license = "MIT"

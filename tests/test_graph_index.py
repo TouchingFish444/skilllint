@@ -99,3 +99,36 @@ def test_scaffold_creates_lint_clean_skill_and_agents_files(tmp_path: Path) -> N
     # Overwrite works when force=True
     overwritten = init_agents(tmp_path / "AGENTS.md", project_name="v2", force=True)
     assert "v2" in overwritten.read_text(encoding="utf-8")
+
+
+def test_graph_matches_bare_hyphenated_names_but_not_plain_single_words(
+    tmp_path: Path,
+) -> None:
+    skills = {
+        "code-review": (
+            "---\nname: code-review\n"
+            "description: 仅复核历史证据时用 evidence-review，然后 commit 改动。\n"
+            "---\n"
+            "Please commit carefully after checking evidence-review.\n"
+        ),
+        "evidence-review": (
+            "---\nname: evidence-review\ndescription: Verify evidence.\n---\nDone.\n"
+        ),
+        "commit": ("---\nname: commit\ndescription: Format git commits.\n---\nDone.\n"),
+    }
+    for name, text in skills.items():
+        d = tmp_path / "skills" / name
+        d.mkdir(parents=True)
+        (d / "SKILL.md").write_text(text, encoding="utf-8")
+
+    graph = build_skill_graph(load_documents(tmp_path))
+    assert graph.edges == [("code-review", "evidence-review")]
+    assert graph.isolated == ["commit"]
+
+
+def test_empty_repo_index_and_graph_rendering(tmp_path: Path) -> None:
+    docs = load_documents(tmp_path)
+    assert "No SKILL.md" in format_index_markdown(docs)
+    graph = build_skill_graph(docs)
+    assert "No named skills found" in format_graph_mermaid(graph)
+    assert "No named skills found." in format_graph_text(graph)

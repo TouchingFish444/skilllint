@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -212,8 +213,10 @@ def lint_documents(
     documents: list[Document],
     root: str,
     max_lines: int = DEFAULT_MAX_LINES,
+    ignore_rules: Iterable[str] | None = None,
 ) -> LintReport:
     """Run all deterministic lint rules over *documents*."""
+    ignored = {rule.strip().upper() for rule in ignore_rules} if ignore_rules else set()
     issues: list[Issue] = []
     seen_skills: dict[str, str] = {}
 
@@ -242,11 +245,24 @@ def lint_documents(
         issues.extend(_check_security_and_hygiene(doc))
         issues.extend(_check_context_size(doc, max_lines=max_lines))
 
+    if ignored:
+        issues = [item for item in issues if item.rule.upper() not in ignored]
+
     issues.sort(key=lambda item: (item.path, item.line, item.rule))
     return LintReport(root=root, documents=documents, issues=issues)
 
 
-def lint_path(root: Path, max_lines: int = DEFAULT_MAX_LINES) -> LintReport:
+def lint_path(
+    root: Path,
+    max_lines: int = DEFAULT_MAX_LINES,
+    ignore_rules: Iterable[str] | None = None,
+    extra_ignore_dirs: Iterable[str] | None = None,
+) -> LintReport:
     """Discover, parse, and lint all agent context documents under *root*."""
-    documents = load_documents(root)
-    return lint_documents(documents, root=str(root), max_lines=max_lines)
+    documents = load_documents(root, extra_ignore_dirs=extra_ignore_dirs)
+    return lint_documents(
+        documents,
+        root=str(root),
+        max_lines=max_lines,
+        ignore_rules=ignore_rules,
+    )

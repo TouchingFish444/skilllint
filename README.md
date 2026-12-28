@@ -17,9 +17,9 @@ Modern repositories increasingly rely on `AGENTS.md`, `CLAUDE.md`, and modular `
 
 | Subcommand | Description |
 | --- | --- |
-| `skilllint lint <path>` | Run deterministic rules across all `SKILL.md`, `AGENTS.md`, and `CLAUDE.md` files (`--format text\|json`, `--strict`, `--max-lines`). |
-| `skilllint index <path>` | Generate a Markdown table or JSON inventory of all discovered agent guides, skills, resource counts, and token estimates. |
-| `skilllint graph <path>` | Extract cross-skill references (`` `skill-name` `` and `skill://...`) and render a Mermaid `flowchart LR` or text adjacency summary. |
+| `skilllint lint <path>` | Run deterministic rules across all `SKILL.md`, `AGENTS.md`, and `CLAUDE.md` files (`--format text\|json`, `--strict`, `--max-lines`, `--exclude`, `--ignore-rule`). |
+| `skilllint index <path>` | Generate a Markdown table or JSON inventory of all discovered agent guides, skills, resource counts, and token estimates (`--exclude`). |
+| `skilllint graph <path>` | Extract cross-skill references (backticks, `skill://...`, and bare hyphenated skill names) and render a Mermaid `flowchart LR` or text adjacency summary (`--exclude`). |
 | `skilllint init <skill\|agents> <path>` | Scaffold a lint-clean `SKILL.md` or `AGENTS.md` template. |
 
 ### Built-in Lint Rules
@@ -54,7 +54,7 @@ uv run skilllint --help
 ### From Built Wheel (GitHub Release or `uv build`)
 
 ```bash
-pip install skilllint-0.1.0-py3-none-any.whl
+pip install skilllint-0.2.0-py3-none-any.whl
 skilllint --help
 ```
 
@@ -67,8 +67,9 @@ Create a compliant agent guide and skill, then lint, index, and graph them:
 skilllint init agents ./demo-repo --name demo-repo
 skilllint init skill ./demo-repo/skills --name binary-triage --description "Survey an unknown binary before deep analysis."
 
-# 2. Validate strictly (warnings fail with exit code 1)
+# 2. Validate strictly (warnings fail with exit code 1; optionally exclude dirs or ignore rules)
 skilllint lint ./demo-repo --strict
+skilllint lint ./demo-repo --exclude local --ignore-rule CTX001
 
 # 3. Generate a Markdown index
 skilllint index ./demo-repo --format md
