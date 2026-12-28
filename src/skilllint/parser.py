@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from skilllint.discovery import collect_skill_resources, discover_files
+from skilllint.discovery import (
+    DEFAULT_IGNORE_DIRS,
+    collect_skill_resources,
+    discover_files,
+)
 from skilllint.models import DocKind, Document, LinkRef
 
 _FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
@@ -148,7 +153,15 @@ def parse_document(path: Path, root: Path, kind: DocKind) -> Document:
     )
 
 
-def load_documents(root: Path) -> list[Document]:
+def load_documents(
+    root: Path,
+    extra_ignore_dirs: Iterable[str] | None = None,
+) -> list[Document]:
     """Discover and parse all agent context documents under *root*."""
-    discovered = discover_files(root)
+    ignore_dirs = (
+        DEFAULT_IGNORE_DIRS | frozenset(extra_ignore_dirs)
+        if extra_ignore_dirs
+        else DEFAULT_IGNORE_DIRS
+    )
+    discovered = discover_files(root, ignore_dirs=ignore_dirs)
     return [parse_document(path, root, kind) for path, kind in discovered]

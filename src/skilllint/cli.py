@@ -102,6 +102,20 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_MAX_LINES,
         help=f"Maximum recommended line count per file (default: {DEFAULT_MAX_LINES}).",
     )
+    lint_cmd.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="DIR",
+        help="Directory name to exclude from scanning (repeatable).",
+    )
+    lint_cmd.add_argument(
+        "--ignore-rule",
+        action="append",
+        default=[],
+        metavar="RULE",
+        help="Lint rule ID to suppress, e.g. CTX001 (repeatable).",
+    )
 
     index_cmd = subparsers.add_parser(
         "index", help="Generate a Markdown or JSON inventory of agent files."
@@ -112,6 +126,13 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("md", "json"),
         default="md",
         help="Output format (default: md).",
+    )
+    index_cmd.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="DIR",
+        help="Directory name to exclude from scanning (repeatable).",
     )
     index_cmd.add_argument("-o", "--output", help="Write output to a file path.")
 
@@ -124,6 +145,13 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("mermaid", "text"),
         default="mermaid",
         help="Output format (default: mermaid).",
+    )
+    graph_cmd.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        metavar="DIR",
+        help="Directory name to exclude from scanning (repeatable).",
     )
     graph_cmd.add_argument("-o", "--output", help="Write output to a file path.")
 
@@ -150,7 +178,12 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "lint":
-            report = lint_path(Path(args.path), max_lines=args.max_lines)
+            report = lint_path(
+                Path(args.path),
+                max_lines=args.max_lines,
+                ignore_rules=args.ignore_rule,
+                extra_ignore_dirs=args.exclude,
+            )
             rendered = (
                 format_lint_json(report)
                 if args.format == "json"
@@ -162,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "index":
-            docs = load_documents(Path(args.path))
+            docs = load_documents(Path(args.path), extra_ignore_dirs=args.exclude)
             rendered = (
                 format_index_json(docs, root=args.path)
                 if args.format == "json"
@@ -172,7 +205,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "graph":
-            docs = load_documents(Path(args.path))
+            docs = load_documents(Path(args.path), extra_ignore_dirs=args.exclude)
             graph = build_skill_graph(docs)
             rendered = (
                 format_graph_text(graph)

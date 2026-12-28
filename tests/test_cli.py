@@ -70,3 +70,44 @@ def test_cli_error_handling_for_invalid_arguments(
 
     assert main(["init", "skill", str(tmp_path)]) == 1
     assert "--name is required" in capsys.readouterr().err
+
+
+def test_cli_exclude_and_ignore_rule_flags(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    (tmp_path / "AGENTS.md").write_text(
+        "\n".join(f"line {i}" for i in range(15)), encoding="utf-8"
+    )
+    vendored = tmp_path / "local" / "vendor-skill"
+    vendored.mkdir(parents=True)
+    (vendored / "SKILL.md").write_text("# Invalid external skill\n", encoding="utf-8")
+
+    # Without --exclude or --ignore-rule, fails strictly
+    assert main(["lint", str(tmp_path), "--max-lines", "10", "--strict"]) == 1
+    capsys.readouterr()
+
+    # With --exclude local and --ignore-rule CTX001, passes cleanly
+    assert (
+        main(
+            [
+                "lint",
+                str(tmp_path),
+                "--max-lines",
+                "10",
+                "--exclude",
+                "local",
+                "--ignore-rule",
+                "CTX001",
+                "--strict",
+            ]
+        )
+        == 0
+    )
+    assert "Checked 1 file(s)" in capsys.readouterr().out
+
+    # Index and graph also respect --exclude
+    assert main(["index", str(tmp_path), "--exclude", "local"]) == 0
+    assert "vendor-skill" not in capsys.readouterr().out
+    assert main(["graph", str(tmp_path), "--exclude", "local", "--format", "text"]) == 0
+    assert "No named skills found." in capsys.readouterr().out

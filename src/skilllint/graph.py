@@ -19,7 +19,13 @@ class SkillGraph:
 
 
 def _extract_referenced_skills(doc: Document, known_names: set[str]) -> set[str]:
-    """Find references to other known skills via backticks or ``skill://`` URIs."""
+    """Find references to other known skills in non-code text and description.
+
+    Hyphenated kebab-case skill names (e.g. ``psg3-evidence-review``) are matched
+    both with backticks/``skill://`` and as bare identifier tokens. Single-word
+    skill names (e.g. ``commit``) require backticks or ``skill://`` to prevent
+    false positives in natural-language prose.
+    """
     source = doc.skill_name
     candidates = known_names - ({source} if source else set())
     if not candidates:
@@ -33,7 +39,13 @@ def _extract_referenced_skills(doc: Document, known_names: set[str]) -> set[str]
     found: set[str] = set()
     for target in candidates:
         escaped = re.escape(target)
-        pattern = re.compile(rf"(?:`{escaped}`|skill://{escaped}(?:/|\b))")
+        if "-" in target:
+            pattern = re.compile(
+                rf"(?:`{escaped}`|skill://{escaped}(?:/|\b)|"
+                rf"(?<![A-Za-z0-9_-]){escaped}(?![A-Za-z0-9_-]))"
+            )
+        else:
+            pattern = re.compile(rf"(?:`{escaped}`|skill://{escaped}(?:/|\b))")
         if pattern.search(searchable_text):
             found.add(target)
     return found

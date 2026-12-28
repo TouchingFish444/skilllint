@@ -18,7 +18,7 @@ from skilllint.parser import load_documents, parse_document, split_frontmatter
 from skilllint.rules import DEFAULT_MAX_LINES, lint_documents, lint_path
 from skilllint.scaffold import init_agents, init_skill
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "DEFAULT_MAX_LINES",

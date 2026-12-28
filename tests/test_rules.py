@@ -102,3 +102,22 @@ def test_lint_detects_broken_links_local_paths_secrets_and_oversized_files(
     assert "CTX001" in by_rule
     # Ensure fenced code path did not trigger a second SEC001
     assert sum(1 for i in report.issues if i.rule == "SEC001") == 1
+
+
+def test_lint_supports_ignore_rules_and_extra_ignore_dirs(tmp_path: Path) -> None:
+    (tmp_path / "AGENTS.md").write_text(
+        "\n".join(f"line {i}" for i in range(15)), encoding="utf-8"
+    )
+    vendored = tmp_path / "local" / "external-skill"
+    vendored.mkdir(parents=True)
+    (vendored / "SKILL.md").write_text("# Broken external skill\n", encoding="utf-8")
+
+    report = lint_path(
+        tmp_path,
+        max_lines=10,
+        ignore_rules=["ctx001"],
+        extra_ignore_dirs=["local"],
+    )
+    assert len(report.documents) == 1
+    assert report.error_count == 0
+    assert report.warning_count == 0
