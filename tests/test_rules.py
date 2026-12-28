@@ -88,8 +88,7 @@ def test_lint_detects_broken_links_local_paths_secrets_and_oversized_files(
         "```bash\n"
         "# Paths inside fenced code blocks are ignored for SEC001\n"
         "cd /Users/example/demo\n"
-        "```\n"
-        + "\n".join(f"line {i}" for i in range(20))
+        "```\n" + "\n".join(f"line {i}" for i in range(20))
     )
     (tmp_path / "AGENTS.md").write_text(content, encoding="utf-8")
 

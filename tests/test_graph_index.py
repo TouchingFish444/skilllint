@@ -23,8 +23,7 @@ def test_graph_extracts_cross_skill_references_and_isolated_nodes(
             "Hand off to `triage` or `skill://deep/patterns.md`.\n"
         ),
         "triage": (
-            "---\nname: triage\ndescription: Survey target.\n---\n"
-            "Then read `deep`.\n"
+            "---\nname: triage\ndescription: Survey target.\n---\nThen read `deep`.\n"
         ),
         "deep": "---\nname: deep\ndescription: Deep dive.\n---\nDone.\n",
         "solo": "---\nname: solo\ndescription: Standalone helper.\n---\nAlone.\n",

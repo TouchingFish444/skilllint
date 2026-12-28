@@ -69,7 +69,9 @@ def test_discover_files_walks_repo_skips_ignored_and_supports_single_file(
     skill_dir = tmp_path / ".claude" / "skills" / "demo"
     skill_dir.mkdir(parents=True)
     skill_file = skill_dir / "SKILL.md"
-    skill_file.write_text("---\nname: demo\ndescription: Demo\n---\nHi\n", encoding="utf-8")
+    skill_file.write_text(
+        "---\nname: demo\ndescription: Demo\n---\nHi\n", encoding="utf-8"
+    )
     (skill_dir / "references").mkdir()
     (skill_dir / "references" / "ref.md").write_text("ref\n", encoding="utf-8")
 
